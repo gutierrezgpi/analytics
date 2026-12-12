@@ -47,13 +47,15 @@ class TestColeta(Base):
     def test_grava_visita(self):
         resposta = self.enviar(
             referrer="https://www.linkedin.com/feed/?id=123#x",
-            parametros="?utm_source=linkedin&utm_campaign=lan%C3%A7amento&ref=abc")
+            parametros="?utm_source=linkedin&utm_medium=post&utm_campaign=lan%C3%A7amento&utm_content=imagem&ref=abc")
         self.assertEqual(resposta.status_code, 204)
         visita, = self.visitas()
         self.assertEqual(visita["pagina"], "/produto/")
         self.assertEqual(visita["referrer"], "www.linkedin.com/feed")
         self.assertEqual(visita["utm_source"], "linkedin")
+        self.assertEqual(visita["utm_medium"], "post")
         self.assertEqual(visita["utm_campaign"], "lançamento")
+        self.assertEqual(visita["utm_content"], "imagem")
         self.assertEqual(json.loads(visita["parametros"])["ref"], "abc")
         self.assertEqual(visita["tela"], "1920x1080")
 
@@ -184,6 +186,19 @@ class TestPainel(Base):
         for esperado in ("/produto/privacidade.html", "google.com", "linkedin", "natal",
                          "(direto ou não informado)", "(sem utm)"):
             self.assertIn(esperado, html)
+
+    def test_campanhas_separam_medium_e_content(self):
+        base = "?utm_source=whatsapp&utm_campaign=pesquisa"
+        for extra in ("&utm_medium=mensagem&utm_content=texto-a",
+                      "&utm_medium=mensagem&utm_content=texto-a",
+                      "&utm_medium=mensagem&utm_content=texto-b",
+                      ""):
+            self.enviar(parametros=base + extra)
+        html = "".join(self.painel().text.split())
+        for medium, content, visitas in (("mensagem", "texto-a", 2), ("mensagem", "texto-b", 1), ("—", "—", 1)):
+            self.assertIn(
+                f"<td>whatsapp</td><td>{medium}</td><td>pesquisa</td><td>{content}</td>"
+                f'<tdclass="numero">{visitas}</td>', html)
 
     def test_periodo(self):
         self.enviar(pagina="/recente")

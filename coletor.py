@@ -45,7 +45,9 @@ CREATE TABLE IF NOT EXISTS visita (
     pagina       TEXT NOT NULL,             -- só o caminho, ex.: /produto/
     referrer     TEXT NOT NULL DEFAULT '',  -- de onde veio, sem os parâmetros
     utm_source   TEXT NOT NULL DEFAULT '',
+    utm_medium   TEXT NOT NULL DEFAULT '',
     utm_campaign TEXT NOT NULL DEFAULT '',
+    utm_content  TEXT NOT NULL DEFAULT '',
     parametros   TEXT NOT NULL DEFAULT '{}', -- todos os parâmetros GET, em JSON
     tela         TEXT NOT NULL DEFAULT ''   -- ex.: 1920x1080
 );
@@ -147,15 +149,18 @@ def coletar():
         conn.execute(
             """
             INSERT INTO visita
-                (quando, pagina, referrer, utm_source, utm_campaign, parametros, tela)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
+                (quando, pagina, referrer, utm_source, utm_medium, utm_campaign,
+                 utm_content, parametros, tela)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 datetime.now(BRASILIA).strftime("%Y-%m-%d %H:%M:%S"),
                 pagina,
                 limpar_referrer(dados.get("referrer")),
                 parametros.get("utm_source", ""),
+                parametros.get("utm_medium", ""),
                 parametros.get("utm_campaign", ""),
+                parametros.get("utm_content", ""),
                 json.dumps(parametros, ensure_ascii=False),
                 tela,
             ),
@@ -224,7 +229,8 @@ def painel():
         ).fetchall())
         paginas = contar_por(conn, "pagina", inicio.isoformat())
         referrers = contar_por(conn, "referrer", inicio.isoformat())
-        campanhas = contar_por(conn, "utm_source, utm_campaign", inicio.isoformat())
+        campanhas = contar_por(
+            conn, "utm_source, utm_medium, utm_campaign, utm_content", inicio.isoformat())
 
     # Inclui os dias sem visita, para o gráfico não esconder os buracos.
     por_dia = []
