@@ -136,6 +136,34 @@ class TestCors(Base):
         self.assertNotIn("Access-Control-Allow-Origin", resposta.headers)
 
 
+class TestLimpeza(Base):
+    """Visitas com mais de 12 meses são apagadas; as demais ficam."""
+
+    def setUp(self):
+        super().setUp()
+        agora = datetime.now(coletor.BRASILIA)
+        with closing(coletor.conectar()) as conn, conn:
+            # 12 meses têm 365 ou 366 dias
+            for pagina, dias in (("/vencida", 367), ("/no-prazo", 364)):
+                quando = (agora - timedelta(days=dias)).strftime("%Y-%m-%d %H:%M:%S")
+                conn.execute("INSERT INTO visita (quando, pagina) VALUES (?, ?)", (quando, pagina))
+
+    def paginas(self):
+        return [visita["pagina"] for visita in self.visitas()]
+
+    def test_ao_gravar_uma_visita(self):
+        self.assertEqual(self.enviar(pagina="/nova").status_code, 204)
+        self.assertEqual(self.paginas(), ["/no-prazo", "/nova"])
+
+    def test_ao_abrir_o_painel(self):
+        self.assertEqual(self.painel().status_code, 200)
+        self.assertEqual(self.paginas(), ["/no-prazo"])
+
+    def test_senha_errada_nao_apaga(self):
+        self.painel(senha="errada")
+        self.assertEqual(self.paginas(), ["/vencida", "/no-prazo"])
+
+
 class TestPainel(Base):
     def test_exige_senha(self):
         self.assertEqual(self.client.get("/").status_code, 401)

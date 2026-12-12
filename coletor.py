@@ -36,6 +36,7 @@ PARAMETROS_IGNORADOS = {
 
 PERIODOS = (7, 30, 90)  # opções de dias no painel
 LIMITE_LINHAS = 20      # máximo de linhas em cada tabela do painel
+MESES_GUARDADOS = 12    # visitas mais antigas que isso são apagadas
 
 ESQUEMA = """
 CREATE TABLE IF NOT EXISTS visita (
@@ -70,6 +71,15 @@ def conectar():
     conn.row_factory = sqlite3.Row
     conn.executescript(ESQUEMA)
     return conn
+
+
+def apagar_antigas(conn):
+    """Apaga as visitas vencidas. Roda a cada visita gravada e ao abrir o painel."""
+    agora = datetime.now(BRASILIA).strftime("%Y-%m-%d %H:%M:%S")
+    conn.execute(
+        "DELETE FROM visita WHERE quando < datetime(?, ?)",
+        (agora, f"-{MESES_GUARDADOS} months"),
+    )
 
 
 # ----- Limpeza do que chega do navegador -----
@@ -133,6 +143,7 @@ def coletar():
 
     # O IP e o navegador (User-Agent) não são lidos nem gravados.
     with closing(conectar()) as conn, conn:
+        apagar_antigas(conn)
         conn.execute(
             """
             INSERT INTO visita
@@ -205,7 +216,8 @@ def painel():
     hoje = datetime.now(BRASILIA).date()
     inicio = hoje - timedelta(days=dias - 1)
 
-    with closing(conectar()) as conn:
+    with closing(conectar()) as conn, conn:
+        apagar_antigas(conn)
         contagem = dict(conn.execute(
             "SELECT date(quando), COUNT(*) FROM visita WHERE quando >= ? GROUP BY 1",
             (inicio.isoformat(),),

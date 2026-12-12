@@ -68,11 +68,11 @@ Para testar, abra uma página do site com `?utm_source=teste&utm_campaign=teste`
 
 ## Backup e limpeza
 
-Tudo fica em `dados/visitas.db3`, criado no primeiro uso; para o backup, copie esse arquivo. Nada é apagado automaticamente. Para remover visitas com mais de um ano, execute no banco:
+Tudo fica em `dados/visitas.db3`, criado no primeiro uso; para o backup, copie esse arquivo.
 
-```sql
-DELETE FROM visita WHERE quando < date('now', '-1 year');
-```
+Visitas com mais de 12 meses são apagadas automaticamente. A limpeza roda a cada visita gravada e ao abrir o painel, sem precisar de tarefa agendada. O prazo está em `MESES_GUARDADOS`, no `coletor.py`.
+
+A limpeza não alcança as cópias de backup: apague as antigas para respeitar o mesmo prazo.
 
 ## Privacidade e limites
 
