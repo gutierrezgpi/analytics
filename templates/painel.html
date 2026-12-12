@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Visitas</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='painel.css') }}">
+</head>
+
+<body>
+  {# Tabela de contagem; `colunas` é uma lista de (campo, título, texto quando vazio) #}
+  {% macro tabela(titulo, linhas, colunas) %}
+  <section class="cartao">
+    <h2>{{ titulo }}</h2>
+    {% if linhas %}
+    <div class="rolagem">
+      <table>
+        <thead>
+          <tr>
+            {% for campo, rotulo, vazio in colunas %}<th scope="col">{{ rotulo }}</th>{% endfor %}
+            <th scope="col" class="numero">Visitas</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for linha in linhas %}
+          <tr>
+            {% for campo, rotulo, vazio in colunas %}<td>{{ linha[campo] or vazio }}</td>{% endfor %}
+            <td class="numero">{{ linha["visitas"] }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="vazio">Nenhuma visita no período.</p>
+    {% endif %}
+  </section>
+  {% endmacro %}
+
+  <main>
+    <header>
+      <h1>Visitas</h1>
+      <nav aria-label="Período">
+        {% for p in periodos %}
+        <a href="?dias={{ p }}" {% if p == dias %}aria-current="page"{% endif %}>{{ p }} dias</a>
+        {% endfor %}
+      </nav>
+    </header>
+
+    <div class="resumo">
+      <div class="cartao"><span>Últimos {{ dias }} dias</span><strong>{{ total }}</strong></div>
+      <div class="cartao"><span>Hoje</span><strong>{{ hoje }}</strong></div>
+    </div>
+
+    <section class="cartao">
+      <h2>Visitas por dia</h2>
+      {% if total %}
+      <p class="maximo">Dia com mais visitas: {{ maximo }}</p>
+      <div class="grafico" aria-hidden="true">
+        {% for d in por_dia %}
+        <div class="dia {{ 'direita' if loop.index > dias / 2 }}" data-rotulo="{{ d.dia }}: {{ d.visitas }}">
+          <div class="barra" style="height: {{ (100 * d.visitas / maximo)|round(1) }}%"></div>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="eixo" aria-hidden="true"><span>{{ por_dia[0].dia }}</span><span>{{ por_dia[-1].dia }}</span></div>
+      <details>
+        <summary>Ver em tabela</summary>
+        <table>
+          <thead><tr><th scope="col">Dia</th><th scope="col" class="numero">Visitas</th></tr></thead>
+          <tbody>
+            {% for d in por_dia|reverse %}
+            <tr><td>{{ d.dia }}</td><td class="numero">{{ d.visitas }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </details>
+      {% else %}
+      <p class="vazio">Nenhuma visita no período.</p>
+      {% endif %}
+    </section>
+
+    {{ tabela("Páginas", paginas, [("pagina", "Página", "")]) }}
+    {{ tabela("Origem (referrer)", referrers, [("referrer", "Veio de", "(direto ou não informado)")]) }}
+    {{ tabela("Campanhas (UTM)", campanhas, [("utm_source", "utm_source", "(sem utm)"), ("utm_campaign", "utm_campaign", "—")]) }}
+  </main>
+</body>
+
+</html>

@@ -1,0 +1,15 @@
+<!-- Contagem de visitas própria: sem cookies e sem identificar quem visita -->
+<!-- Troque o endereço abaixo pelo do seu servidor -->
+<script>
+  fetch("https://analytics.exemplo.com/coletar", {
+    method: "POST",
+    keepalive: true,      // conclui o envio mesmo se a pessoa sair da página
+    credentials: "omit",  // não envia nem aceita cookies
+    body: JSON.stringify({
+      pagina: location.pathname,
+      referrer: document.referrer,
+      parametros: location.search,
+      tela: screen.width + "x" + screen.height
+    })
+  }).catch(function () { }); // se o servidor estiver fora, a página segue normal
+</script>

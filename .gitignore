@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+.pytest_cache/
+# Script local de teste, com endereços e senha próprios
+debug.ps1
+# Banco com as visitas: nunca versionar
+dados/

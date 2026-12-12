@@ -1,0 +1,132 @@
+:root {
+  color-scheme: light dark;
+  --fundo: #f8fafc;
+  --cartao: #ffffff;
+  --texto: #0f172a;
+  --suave: #475569;
+  --borda: #e2e8f0;
+  --destaque: #0f766e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fundo: #0b1120;
+    --cartao: #111827;
+    --texto: #f1f5f9;
+    --suave: #94a3b8;
+    --borda: #1e293b;
+    --destaque: #14b8a6;
+  }
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+body {
+  background: var(--fundo);
+  color: var(--texto);
+  font: 16px/1.5 system-ui, sans-serif;
+}
+
+main {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+h1 { font-size: 1.6rem; }
+h2 { font-size: 1.05rem; margin-bottom: 0.5rem; }
+
+nav { display: flex; gap: 0.5rem; }
+
+nav a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.9rem;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  background: var(--cartao);
+  color: var(--texto);
+  text-decoration: none;
+}
+
+nav a[aria-current] { border-color: var(--destaque); font-weight: 600; }
+
+.cartao {
+  padding: 1rem;
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  background: var(--cartao);
+}
+
+.resumo { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.resumo span { display: block; color: var(--suave); }
+.resumo strong { font-size: 2rem; line-height: 1.2; }
+
+.maximo, .eixo, .vazio { color: var(--suave); font-size: 0.9rem; }
+
+/* Gráfico de colunas: uma .dia por dia, todas com a mesma largura */
+.grafico {
+  display: flex;
+  height: 180px;
+  margin-top: 1.75rem;
+  border-bottom: 1px solid var(--borda);
+}
+
+.dia {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 1px; /* 2px de respiro entre colunas vizinhas */
+}
+
+.barra {
+  width: 100%;
+  max-width: 24px;
+  border-radius: 4px 4px 0 0;
+  background: var(--destaque);
+}
+
+.dia:hover { background: var(--borda); }
+
+.dia:hover::after {
+  content: attr(data-rotulo);
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  padding: 0.1rem 0.5rem;
+  border-radius: 6px;
+  background: var(--texto);
+  color: var(--cartao);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+/* Na metade direita o rótulo cresce para a esquerda e não sai da tela */
+.dia.direita:hover::after { left: auto; right: 0; }
+
+.eixo { display: flex; justify-content: space-between; margin-top: 0.25rem; }
+
+details { margin-top: 0.75rem; }
+summary { cursor: pointer; padding: 0.5rem 0; }
+
+.rolagem { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th { color: var(--suave); font-size: 0.85rem; text-align: left; }
+th, td { padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 1px solid var(--borda); }
+td { overflow-wrap: anywhere; }
+tbody tr:last-child td { border-bottom: 0; }
+.numero { padding-right: 0; text-align: right; font-variant-numeric: tabular-nums; }
